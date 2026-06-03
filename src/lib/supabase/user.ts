@@ -6,6 +6,12 @@ import { createClient } from "./server";
 // usuario, se hace UNA sola llamada a Supabase por request (no 2-3).
 export const getCurrentUser = cache(async (): Promise<User | null> => {
   const supabase = await createClient();
+  
+  // Si Supabase no esta configurado, retorna null
+  if (!supabase) {
+    return null;
+  }
+  
   const {
     data: { user },
   } = await supabase.auth.getUser();
