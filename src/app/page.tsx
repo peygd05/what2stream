@@ -37,11 +37,13 @@ export default async function Home() {
   let providerIds: number[] = [];
   if (user) {
     const supabase = await createClient();
-    const { data } = await supabase
-      .from("user_subscriptions")
-      .select("provider_id")
-      .eq("user_id", user.id);
-    providerIds = (data ?? []).map((r) => r.provider_id as number);
+    if (supabase) {
+      const { data } = await supabase
+        .from("user_subscriptions")
+        .select("provider_id")
+        .eq("user_id", user.id);
+      providerIds = (data ?? []).map((r) => r.provider_id as number);
+    }
   }
   const hasSubs = providerIds.length > 0;
   const showFiltered = onlyMyApps && hasSubs;

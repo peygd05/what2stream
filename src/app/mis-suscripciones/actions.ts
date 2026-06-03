@@ -9,6 +9,8 @@ export async function toggleSubscription(
   currentlyOwned: boolean,
 ) {
   const supabase = await createClient();
+  if (!supabase) return;
+  
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -76,7 +76,7 @@ export default async function DetailPage({
   // En paralelo: nota real de IMDb (OMDb) + suscripciones del usuario.
   const [imdbRating, subsRows] = await Promise.all([
     getImdbRating(imdbId),
-    user
+    user && supabase
       ? supabase
           .from("user_subscriptions")
           .select("provider_id")

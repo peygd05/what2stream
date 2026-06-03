@@ -13,6 +13,10 @@ export async function signIn(formData: FormData) {
   const password = String(formData.get("password") ?? "");
 
   const supabase = await createClient();
+  if (!supabase) {
+    redirect(`/login?error=${encodeURIComponent("Supabase no está configurado")}`);
+  }
+  
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
@@ -43,6 +47,12 @@ export async function signUp(formData: FormData) {
   }
 
   const supabase = await createClient();
+  if (!supabase) {
+    redirect(
+      `/login?message=${encodeURIComponent("Cuenta creada. Ahora inicia sesión.")}`,
+    );
+  }
+  
   const { error: signInError } = await supabase.auth.signInWithPassword({
     email,
     password,
@@ -66,6 +76,12 @@ export async function signInWithGoogle() {
   }
 
   const supabase = await createClient();
+  if (!supabase) {
+    redirect(
+      `/login?error=${encodeURIComponent("Supabase no está configurado")}`,
+    );
+  }
+  
   const origin = (await headers()).get("origin") ?? "http://localhost:3000";
 
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -83,6 +99,10 @@ export async function signInWithGoogle() {
 
 export async function signOut() {
   const supabase = await createClient();
+  if (!supabase) {
+    redirect("/");
+  }
+  
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
   redirect("/");

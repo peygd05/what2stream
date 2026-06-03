@@ -10,6 +10,7 @@ export default async function MySubscriptionsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const supabase = await createClient();
+  if (!supabase) redirect("/login");
 
   const countryCode = await getSelectedCountry();
   const country = getCountry(countryCode);
