@@ -1,4 +1,6 @@
 // Cliente de Supabase para el SERVIDOR (componentes de servidor y acciones).
+// Nota: las variables NEXT_PUBLIC_* se incrustan en tiempo de build, por eso
+// cualquier cambio de esas claves exige un nuevo deploy para tomar efecto.
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
