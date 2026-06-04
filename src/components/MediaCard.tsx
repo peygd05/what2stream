@@ -9,7 +9,7 @@ export function MediaCard({ item }: { item: MediaItem }) {
 
   return (
     <Link href={`/${item.mediaType}/${item.id}`} className="group block w-full">
-      <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-neutral-800 ring-1 ring-white/5 transition group-hover:ring-2 group-hover:ring-red-600">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-neutral-800 ring-1 ring-white/10 transition group-hover:ring-2 group-hover:ring-red-600">
         {poster ? (
           <Image
             src={poster}

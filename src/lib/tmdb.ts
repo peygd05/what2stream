@@ -194,6 +194,27 @@ export async function getPersonImdbId(personId: number): Promise<string | null> 
   }
 }
 
+/** Resuelve un IMDb ID (tt…) al título en TMDB (para abrir la ficha). */
+export async function findByImdbId(
+  imdbId: string,
+): Promise<{ mediaType: MediaType; id: number } | null> {
+  try {
+    const data = await tmdb<{
+      movie_results: { id: number }[];
+      tv_results: { id: number }[];
+    }>(`/find/${imdbId}`, { external_source: "imdb_id" });
+    if (data.movie_results?.[0]) {
+      return { mediaType: "movie", id: data.movie_results[0].id };
+    }
+    if (data.tv_results?.[0]) {
+      return { mediaType: "tv", id: data.tv_results[0].id };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export interface RegionProvider {
   provider_id: number;
   provider_name: string;
@@ -259,7 +280,36 @@ export async function searchMulti(query: string): Promise<MediaItem[]> {
     { query, include_adult: "false" },
     60, // los resultados de búsqueda se cachean poco
   );
-  return data.results
+
+  const candidates = data.results.filter(
+    (r) => r.media_type === "movie" || r.media_type === "tv",
+  );
+
+  // TMDB ordena por coincidencia de texto, lo que sube títulos oscuros
+  // (ej. "Bat Masterson", 15 votos). 1) Descartamos lo ultra-oscuro (casi sin
+  // votos y poca popularidad), salvo que TODO el resultado lo sea (búsqueda de
+  // nicho) → ahí mostramos todo para no quedar vacíos. 2) Reordenamos por una
+  // mezcla de popularidad de HOY (popularity, recalculada a diario) y
+  // popularidad GENERAL (vote_count = qué tan conocido es), priorizando la de
+  // hoy (0.7 vs 0.3), normalizando cada métrica dentro del conjunto.
+  const known = candidates.filter(
+    (r) => (r.vote_count ?? 0) >= 50 || (r.popularity ?? 0) >= 30,
+  );
+  const pool = known.length > 0 ? known : candidates;
+
+  // Escala logarítmica: la métrica "popularity" (de hoy) es volátil y tiene
+  // picos enormes; el log evita que domine y la combina de forma estable con
+  // los votos (popularidad general / qué tan conocido es). Resultado: las
+  // famosas quedan arriba sin que un pico raro de hoy desordene todo.
+  const logPop = (r: MultiSearchResult) => Math.log10((r.popularity ?? 0) + 1);
+  const logVotes = (r: MultiSearchResult) => Math.log10((r.vote_count ?? 0) + 1);
+  const maxLogPop = Math.max(1, ...pool.map(logPop));
+  const maxLogVotes = Math.max(1, ...pool.map(logVotes));
+  const score = (r: MultiSearchResult) =>
+    0.45 * (logPop(r) / maxLogPop) + 0.55 * (logVotes(r) / maxLogVotes);
+
+  return pool
+    .sort((a, b) => score(b) - score(a))
     .map(normalizeMulti)
     .filter((x): x is MediaItem => x !== null);
 }

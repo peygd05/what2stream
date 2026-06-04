@@ -18,6 +18,8 @@ export interface TmdbMovie {
   backdrop_path: string | null;
   release_date?: string;
   vote_average?: number;
+  vote_count?: number;
+  popularity?: number;
   genre_ids?: number[];
   media_type?: MediaType;
 }
@@ -31,6 +33,8 @@ export interface TmdbTv {
   backdrop_path: string | null;
   first_air_date?: string;
   vote_average?: number;
+  vote_count?: number;
+  popularity?: number;
   genre_ids?: number[];
   media_type?: MediaType;
 }

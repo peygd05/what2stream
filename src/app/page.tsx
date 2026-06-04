@@ -47,24 +47,21 @@ export default async function Home() {
   const showFiltered = onlyMyApps && hasSubs;
 
   // Barra de control del filtro (común a ambos modos).
+  const pillLink =
+    "inline-flex items-center gap-2 rounded-full border border-neutral-600 px-4 py-1.5 text-sm font-semibold text-neutral-200 transition hover:border-red-500 hover:bg-neutral-900 hover:text-white";
+
   const controlBar = (
     <div className="flex flex-wrap items-center gap-3 px-4 sm:px-6">
       {user ? (
         hasSubs ? (
           <MyAppsToggle active={onlyMyApps} />
         ) : (
-          <Link
-            href="/mis-suscripciones"
-            className="text-sm text-neutral-400 underline hover:text-white"
-          >
-            Elige tus suscripciones para filtrar por tus apps
+          <Link href="/mis-suscripciones" className={pillLink}>
+            Elige tus suscripciones para filtrar
           </Link>
         )
       ) : (
-        <Link
-          href="/login"
-          className="text-sm text-neutral-400 underline hover:text-white"
-        >
+        <Link href="/login" className={pillLink}>
           Inicia sesión para ver solo tus apps
         </Link>
       )}

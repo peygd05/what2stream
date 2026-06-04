@@ -8,8 +8,11 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
   images: {
-    // Pósters y fondos vienen de TMDB.
-    remotePatterns: [{ protocol: "https", hostname: "image.tmdb.org" }],
+    // Pósters de TMDB + miniaturas del autocompletado de IMDb.
+    remotePatterns: [
+      { protocol: "https", hostname: "image.tmdb.org" },
+      { protocol: "https", hostname: "m.media-amazon.com" },
+    ],
   },
 };
 

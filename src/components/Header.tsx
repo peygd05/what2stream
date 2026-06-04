@@ -3,6 +3,7 @@ import { getSelectedCountry } from "@/lib/country";
 import { getCurrentUser } from "@/lib/supabase/user";
 import { signOut } from "@/app/login/actions";
 import { CountrySelector } from "./CountrySelector";
+import { SearchBar } from "./SearchBar";
 
 export async function Header() {
   const country = await getSelectedCountry();
@@ -26,17 +27,7 @@ export async function Header() {
         </Link>
       </nav>
 
-      <form
-        action="/search"
-        className="order-last w-full sm:order-none sm:ml-auto sm:max-w-md"
-      >
-        <input
-          type="search"
-          name="q"
-          placeholder="Buscar películas y series…"
-          className="w-full rounded-full border border-neutral-700 bg-neutral-900 px-4 py-1.5 text-sm outline-none placeholder:text-neutral-500 focus:border-neutral-500"
-        />
-      </form>
+      <SearchBar />
 
       <CountrySelector current={country} />
 

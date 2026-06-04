@@ -15,7 +15,7 @@ export function MediaRow({
       <h2 className="mb-3 px-4 text-lg font-bold text-neutral-100 sm:px-6">
         {title}
       </h2>
-      <div className="scrollbar-hide flex gap-3 overflow-x-auto px-4 pb-2 sm:px-6">
+      <div className="scrollbar-hide flex gap-3 overflow-x-auto px-4 py-2 sm:px-6">
         {items.map((item) => (
           <div
             key={`${item.mediaType}-${item.id}`}
