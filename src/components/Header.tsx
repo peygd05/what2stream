@@ -3,6 +3,7 @@ import { getSelectedCountry } from "@/lib/country";
 import { getCurrentUser } from "@/lib/supabase/user";
 import { signOut } from "@/app/login/actions";
 import { CountrySelector } from "./CountrySelector";
+import { MobileMenu } from "./MobileMenu";
 import { SearchBar } from "./SearchBar";
 
 export async function Header() {
@@ -11,6 +12,8 @@ export async function Header() {
 
   return (
     <header className="sticky top-0 z-50 flex flex-wrap items-center gap-3 border-b border-neutral-800 bg-neutral-950/90 px-4 py-3 backdrop-blur sm:gap-4 sm:px-6">
+      <MobileMenu />
+
       <Link
         href="/"
         className="shrink-0 whitespace-nowrap text-lg font-extrabold tracking-tight"

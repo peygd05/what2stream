@@ -1,4 +1,4 @@
-// Refresca la sesión de Supabase en cada petición (se llama desde middleware.ts).
+// Refresca la sesión de Supabase en cada petición (se llama desde proxy.ts).
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 

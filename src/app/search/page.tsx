@@ -1,4 +1,4 @@
-import { searchMulti } from "@/lib/tmdb";
+import { searchTitles } from "@/lib/search";
 import { MediaCard } from "@/components/MediaCard";
 
 export default async function SearchPage({
@@ -8,7 +8,7 @@ export default async function SearchPage({
 }) {
   const { q } = await searchParams;
   const query = q?.trim() ?? "";
-  const results = query ? await searchMulti(query) : [];
+  const results = query ? await searchTitles(query) : [];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">

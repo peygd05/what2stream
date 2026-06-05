@@ -194,25 +194,31 @@ export async function getPersonImdbId(personId: number): Promise<string | null> 
   }
 }
 
-/** Resuelve un IMDb ID (tt…) al título en TMDB (para abrir la ficha). */
-export async function findByImdbId(
+/** Resuelve un IMDb ID (tt…) al título completo en TMDB, ya normalizado. */
+export async function findMediaByImdbId(
   imdbId: string,
-): Promise<{ mediaType: MediaType; id: number } | null> {
+): Promise<MediaItem | null> {
   try {
+    // El endpoint /find ya devuelve el objeto completo del título (póster,
+    // nota, etc.), así que normalizamos directo sin una segunda llamada.
     const data = await tmdb<{
-      movie_results: { id: number }[];
-      tv_results: { id: number }[];
+      movie_results: TmdbMovie[];
+      tv_results: TmdbTv[];
     }>(`/find/${imdbId}`, { external_source: "imdb_id" });
-    if (data.movie_results?.[0]) {
-      return { mediaType: "movie", id: data.movie_results[0].id };
-    }
-    if (data.tv_results?.[0]) {
-      return { mediaType: "tv", id: data.tv_results[0].id };
-    }
+    if (data.movie_results?.[0]) return normalizeMovie(data.movie_results[0]);
+    if (data.tv_results?.[0]) return normalizeTv(data.tv_results[0]);
     return null;
   } catch {
     return null;
   }
+}
+
+/** Resuelve un IMDb ID (tt…) a su tipo + id en TMDB (para abrir la ficha). */
+export async function findByImdbId(
+  imdbId: string,
+): Promise<{ mediaType: MediaType; id: number } | null> {
+  const item = await findMediaByImdbId(imdbId);
+  return item ? { mediaType: item.mediaType, id: item.id } : null;
 }
 
 export interface RegionProvider {
