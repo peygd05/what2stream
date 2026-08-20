@@ -1,6 +1,7 @@
 // Refresca la sesión de Supabase en cada petición (se llama desde proxy.ts).
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { withTimeout } from "@/lib/withTimeout";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -27,7 +28,16 @@ export async function updateSession(request: NextRequest) {
   );
 
   // IMPORTANTE: refresca el token de autenticación.
-  await supabase.auth.getUser();
+  // Si Supabase no responde (proyecto pausado/eliminado, DNS caído, etc.),
+  // el SDK reintenta con backoff y puede tardar varios segundos. Como este
+  // proxy corre en TODAS las rutas, eso vuelve lento el sitio entero.
+  // Con este timeout, si Supabase no contesta rápido seguimos sirviendo la
+  // página sin sesión en vez de colgar cada request.
+  try {
+    await withTimeout(supabase.auth.getUser(), 3000, "refrescar sesión de Supabase");
+  } catch (err) {
+    console.error("[proxy] no se pudo refrescar la sesión de Supabase:", err);
+  }
 
   return supabaseResponse;
 }
